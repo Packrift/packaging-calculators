@@ -13,6 +13,7 @@ DOCS = ROOT / "docs"
 TOOLS = DOCS / "tools"
 BASE_URL = "https://packrift.github.io/packaging-calculators"
 TODAY = date.today().isoformat()
+INDEXNOW_KEY = "a2e3813b78b31c8e65db04dea2111803"
 
 
 TOOLS_DATA = [
@@ -487,6 +488,7 @@ def main() -> None:
 </urlset>""",
     )
     write(DOCS / "robots.txt", f"User-agent: *\nAllow: /\nSitemap: {BASE_URL}/sitemap.xml")
+    write(DOCS / f"{INDEXNOW_KEY}.txt", INDEXNOW_KEY)
     write(
         ROOT / "README.md",
         f"""# Packrift Packaging Calculators
