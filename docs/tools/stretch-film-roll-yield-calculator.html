@@ -1,0 +1,108 @@
+<!doctype html>
+        <html lang="en">
+        <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Stretch Film Roll Yield Calculator | Packrift Packaging Calculators</title>
+        <meta name="description" content="Estimate stretch-film feet, roll count, and cost per pallet for common warehouse wrap patterns.">
+        <link rel="canonical" href="https://packrift.github.io/packaging-calculators/tools/stretch-film-roll-yield-calculator.html">
+        <link rel="icon" href="data:,">
+        <link rel="stylesheet" href="../styles.css">
+        </head>
+        <body>
+        <header>
+          <div class="wrap topbar">
+            <a class="brand" href="https://packrift.github.io/packaging-calculators/">
+              <img src="https://packrift.com/cdn/shop/files/Packrift_Distribution_Logo.png?v=1773934899" alt="Packrift">
+              <span>Packaging calculators</span>
+            </a>
+            <nav class="nav" aria-label="Primary">
+              <a href="https://packrift.github.io/packaging-calculators/">Tools</a>
+              <a href="https://packrift.com/pages/free-dimensional-weight-calculator-widget">Embed tools</a>
+              <a href="https://packrift.com/collections/all">Shop supplies</a>
+            </nav>
+          </div>
+        </header>
+        <main>
+          <div class="wrap">
+
+      <section class="intro">
+        <div>
+          <h1>Stretch Film Roll Yield Calculator</h1>
+          <p>Estimate stretch-film feet, roll count, and cost per pallet for common warehouse wrap patterns.</p>
+        </div>
+        <aside class="note">
+          <strong>Useful for</strong>
+          <p>Model pallet wraps from pallet footprint, wrapped height, passes, overlap, film length, and film cost.</p>
+        </aside>
+      </section>
+      <section class="tool-layout" data-tool>
+        <div class="panel">
+          <h2>Inputs</h2>
+          <div class="fields">
+            <label>Pallet length (in) <input data-field="length" type="number" min="1" step="0.1" value="48"></label>
+<label>Pallet width (in) <input data-field="width" type="number" min="1" step="0.1" value="40"></label>
+<label>Wrapped height (in) <input data-field="height" type="number" min="1" step="0.1" value="60"></label>
+<label>Film width (in) <input data-field="filmWidth" type="number" min="1" step="0.1" value="18"></label>
+<label>Overlap (%) <input data-field="overlap" type="number" min="0" max="90" step="1" value="50"></label>
+<label>Extra base/top wraps <input data-field="extra" type="number" min="0" step="1" value="4"></label>
+<label>Roll length (ft) <input data-field="rollFeet" type="number" min="1" step="1" value="1500"></label>
+<label>Cost per roll ($) <input data-field="rollCost" type="number" min="0" step="0.01" value="18.50"></label>
+<label>Pallets to wrap <input data-field="pallets" type="number" min="1" step="1" value="120"></label>
+          </div>
+          <button type="button" data-calc>Calculate</button>
+        </div>
+        <div class="panel" aria-live="polite">
+          <h2>Result</h2>
+          <div class="result-grid" data-results></div>
+          <p class="advice" data-advice></p>
+          <div class="links"><a href="https://packrift.com/collections/stretch-film">Shop stretch film</a>
+<a href="https://packrift.com/collections/pallet-covers-liners">Pallet covers and liners</a></div>
+        </div>
+      </section>
+      <script>
+      (function () {
+        const root = document.querySelector("[data-tool]");
+        const results = root.querySelector("[data-results]");
+        const advice = root.querySelector("[data-advice]");
+        function field(name) { return root.querySelector('[data-field="' + name + '"]'); }
+        function val(name) {
+          const node = field(name);
+          const parsed = parseFloat(node ? node.value : 0);
+          return Number.isFinite(parsed) ? parsed : 0;
+        }
+        function show(items, note) {
+          results.innerHTML = items.map(([label, value]) => '<div class="metric"><span>' + label + '</span><strong>' + value + '</strong></div>').join("");
+          advice.textContent = note;
+        }
+        function calc() {
+          const perimeter = 2 * (val("length") + val("width"));
+const effectiveWidth = val("filmWidth") * (1 - val("overlap") / 100);
+const passes = Math.ceil(val("height") / Math.max(effectiveWidth, 1)) + val("extra");
+const feetPerPallet = perimeter * passes / 12;
+const totalFeet = feetPerPallet * val("pallets");
+const rolls = Math.ceil(totalFeet / val("rollFeet"));
+const palletsPerRoll = Math.floor(val("rollFeet") / feetPerPallet);
+const costPerPallet = rolls * val("rollCost") / val("pallets");
+show([
+  ["Rolls needed", rolls.toLocaleString()],
+  ["Feet per pallet", feetPerPallet.toFixed(0) + " ft"],
+  ["Pallets per roll", palletsPerRoll.toLocaleString()],
+  ["Film cost/pallet", "$" + costPerPallet.toFixed(2)]
+], val("overlap") >= 60 ? "High overlap improves containment but cuts roll yield quickly. Verify load stability before reducing it." : "This is a first-pass usage estimate. Load shape, pre-stretch, and operator technique can change real film usage.");
+        }
+        root.querySelector("[data-calc]").addEventListener("click", calc);
+        root.querySelectorAll("[data-field]").forEach((node) => node.addEventListener("change", calc));
+        calc();
+      })();
+      </script>
+
+          </div>
+        </main>
+        <footer>
+          <div class="wrap">
+            <p>Built by <a href="https://packrift.com">Packrift</a>. These calculators are planning aids, not carrier, compliance, or safety guarantees. Verify final packaging specs before production ordering.</p>
+          </div>
+        </footer>
+        </body>
+        </html>
